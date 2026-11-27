@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Zero Coin</title>
+<style>
+:root{--bg:#0f0f14;--card:#1a1a24;--card2:#22222f;--acc:#7c5cff;--acc2:#9d7bff;--txt:#eee;--mut:#8a8a99;--ok:#3ddc84;--bad:#ff5c5c}
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:80px}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.coin{width:110px;height:110px;border-radius:50%;margin:28px auto 10px;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:900;color:#fff;background:radial-gradient(circle at 30% 30%,#a68bff,#5a3fd6 60%,#3b2a99);box-shadow:0 0 45px rgba(124,92,255,.5)}
+.bal{text-align:center;font-size:15px;color:var(--mut)}
+.bal b{display:block;font-size:34px;color:var(--txt);margin-top:2px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.card h3{font-size:14px;color:var(--mut);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff;margin-top:10px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--txt)}
+.btn.danger{background:var(--bad)}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #33333f;background:var(--card2);color:var(--txt);font-size:15px;margin-top:8px;outline:none}
+input:focus{border-color:var(--acc)}
+.row{display:flex;gap:10px}
+.row input{flex:1}
+.row .btn{width:auto;padding:13px 18px;margin-top:8px}
+.msg{margin-top:10px;font-size:14px;min-height:18px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;z-index:10}
+.tabs button{flex:1;padding:13px 0;background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer}
+.tabs button.on{color:var(--acc2)}
+.tabs button div{font-size:20px;margin-bottom:2px}
+.page{display:none}.page.on{display:block}
+.tx{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #262633;font-size:14px}
+.tx:last-child{border:none}
+.tx .plus{color:var(--ok)}.tx .minus{color:var(--bad)}
+.small{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;background:var(--card2);border-radius:20px;padding:4px 12px;font-size:13px;margin:4px 6px 0 0}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #262633;font-size:14px}
+.kv:last-child{border:none}
+.kv span:last-child{color:var(--mut);word-break:break-all}
+.adm{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="main" class="page on">
+  <div class="coin">Z</div>
+  <div class="bal">Твой баланс<b id="bal">0</b>Zero Coin</div>
+  <div class="card">
+    <h3>Пополнить</h3>
+    <div class="row">
+      <input type="number" id="buyAmt" min="1" placeholder="Количество коинов">
+      <button class="btn" onclick="buy()">Купить</button>
+    </div>
+    <div class="small" id="buySum" style="margin-top:8px">1 Zero Coin = 1000 звёзд</div>
+  </div>
+  <div class="card">
+    <h3>Отправить</h3>
+    <input type="text" id="toWho" placeholder="@username или номер кошелька">
+    <div class="row">
+      <input type="number" id="sendAmt" min="1" placeholder="Сумма">
+      <button class="btn" onclick="send()">→</button>
+    </div>
+    <div class="msg" id="sendMsg"></div>
+  </div>
+  <div class="card">
+    <h3>Последние операции</h3>
+    <div id="txlist"><div class="small">Пусто</div></div>
+  </div>
+</div>
+
+<div id="profile" class="page">
+  <div class="card">
+    <h3>Профиль</h3>
+    <div class="kv"><span>Имя</span><span id="pName">—</span></div>
+    <div class="kv"><span>ID</span><span id="pId">—</span></div>
+    <div class="kv"><span>Юзернейм</span><span id="pUser">—</span></div>
+    <div class="kv"><span>Кошелёк</span><span id="pWallet">—</span></div>
+    <div class="kv"><span>На балансе</span><span id="pBal">0 ZC</span></div>
+  </div>
+  <div class="card">
+    <h3>О Zero Coin</h3>
+    <div class="small">Zero Coin — валюта экосистемы. Курс фиксирован: 1 ZC = 1000 звёзд. Переводы между юзерами без комиссии. Номер кошелька можно передавать кому угодно — это безопасно.</div>
+  </div>
+</div>
+
+<div id="admin" class="page">
+  <div class="card">
+    <h3>Статистика</h3>
+    <div class="kv"><span>Пользователей</span><span id="aUsers">—</span></div>
+    <div class="kv"><span>Всего коинов</span><span id="aCirc">—</span></div>
+    <div class="kv"><span>Всего покупок</span><span id="aBuys">—</span></div>
+    <div class="kv"><span>Всего переводов</span><span id="aSends">—</span></div>
+  </div>
+  <div class="card">
+    <h3>Выдать / списать коины</h3>
+    <input type="text" id="aTarget" placeholder="ID юзера или @username">
+    <div class="row">
+      <input type="number" id="aAmt" placeholder="Сумма (минус = списать)">
+      <button class="btn" onclick="admAdd()">Ок</button>
+    </div>
+    <div class="msg" id="aMsg1"></div>
+  </div>
+  <div class="card">
+    <h3>Установить баланс</h3>
+    <input type="text" id="sTarget" placeholder="ID юзера или @username">
+    <div class="row">
+      <input type="number" id="sAmt" placeholder="Новый баланс">
+      <button class="btn" onclick="admSet()">Ок</button>
+    </div>
+    <div class="msg" id="aMsg2"></div>
+  </div>
+  <div class="card">
+    <h3>Бан / разбан</h3>
+    <input type="text" id="bTarget" placeholder="ID юзера или @username">
+    <div class="row">
+      <button class="btn danger" onclick="admBan(1)">Забанить</button>
+      <button class="btn ghost" onclick="admBan(0)">Разбанить</button>
+    </div>
+    <div class="msg" id="aMsg3"></div>
+  </div>
+  <div class="card">
+    <h3>Рассылка</h3>
+    <input type="text" id="bcText" placeholder="Текст для всех юзеров">
+    <button class="btn" onclick="admBc()">Разослать</button>
+    <div class="msg" id="aMsg4"></div>
+  </div>
+  <div class="card">
+    <h3>Юзеры</h3>
+    <button class="btn ghost" onclick="admUsers()">Показать список</button>
+    <div id="aList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="tabs">
+  <button class="on" onclick="tab('main',this)"><div>💰</div>Главная</button>
+  <button onclick="tab('profile',this)"><div>👤</div>Профиль</button>
+  <button id="tabAdm" class="adm" onclick="tab('admin',this)"><div>⚙️</div>Админ</button>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+const ME = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {id:0,first_name:"Тест",username:""};
+const uid = ME.id;
+if(uid === 10 || uid === "10") document.getElementById("tabAdm").style.display = "block";
+
+function tab(id, btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  btn.classList.add("on");
+  if(id === "admin") loadStats();
+}
+
+async function api(path, body){
+  const opt = body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  return r.json();
+}
+
+async function loadMe(){
+  const d = await api("/api/me?user_id=" + uid);
+  if(d.err) return;
+  document.getElementById("bal").textContent = d.balance;
+  document.getElementById("pName").textContent = ME.first_name || "—";
+  document.getElementById("pId").textContent = uid;
+  document.getElementById("pUser").textContent = ME.username ? "@" + ME.username : "нет";
+  document.getElementById("pWallet").textContent = d.wallet;
+  document.getElementById("pBal").textContent = d.balance + " ZC";
+  const t = document.getElementById("txlist");
+  if(d.txs && d.txs.length){
+    t.innerHTML = d.txs.map(x =>
+      '<div class="tx"><span>' + x.text + '</span><span class="' + (x.amt > 0 ? "plus" : "minus") + '">' + (x.amt > 0 ? "+" : "") + x.amt + '</span></div>'
+    ).join("");
+  }
+}
+
+document.getElementById("buyAmt").addEventListener("input", e => {
+  const n = parseInt(e.target.value) || 0;
+  document.getElementById("buySum").textContent = n > 0 ? (n * 1000) + " звёзд" : "1 Zero Coin = 1000 звёзд";
+});
+
+async function buy(){
+  const n = parseInt(document.getElementById("buyAmt").value) || 0;
+  if(n < 1) return;
+  const d = await api("/api/invoice?user_id=" + uid + "&amount=" + n);
+  if(d.err){ alert(d.err); return; }
+  tg.openInvoice(d.link, async st => { if(st === "paid"){ await loadMe(); } });
+}
+
+async function send(){
+  const to = document.getElementById("toWho").value.trim();
+  const amt = parseInt(document.getElementById("sendAmt").value) || 0;
+  const m = document.getElementById("sendMsg");
+  if(!to || amt < 1){ m.className = "msg bad"; m.textContent = "Заполни получателя и сумму"; return; }
+  const d = await api("/api/send", {from_id: uid, to: to, amount: amt});
+  m.className = "msg " + (d.err ? "bad" : "ok");
+  m.textContent = d.err || "Отправлено ✅";
+  document.getElementById("toWho").value = "";
+  document.getElementById("sendAmt").value = "";
+  loadMe();
+}
+
+async function loadStats(){
+  const d = await api("/api/admin/stats");
+  if(d.err) return;
+  aUsers.textContent = d.users; aCirc.textContent = d.circulation;
+  aBuys.textContent = d.buys; aSends.textContent = d.sends;
+}
+
+async function admAdd(){
+  const d = await api("/api/admin/add", {target: aTarget.value.trim(), amount: parseInt(aAmt.value)||0, by: uid});
+  aMsg1.className = "msg " + (d.err ? "bad" : "ok"); aMsg1.textContent = d.err || "Готово";
+}
+async function admSet(){
+  const d = await api("/api/admin/set", {target: sTarget.value.trim(), amount: parseInt(sAmt.value)||0, by: uid});
+  aMsg2.className = "msg " + (d.err ? "bad" : "ok"); aMsg2.textContent = d.err || "Готово";
+}
+async function admBan(b){
+  const d = await api("/api/admin/ban", {target: bTarget.value.trim(), ban: b, by: uid});
+  aMsg3.className = "msg " + (d.err ? "bad" : "ok"); aMsg3.textContent = d.err || "Готово";
+}
+async function admBc(){
+  const d = await api("/api/admin/broadcast", {text: bcText.value.trim(), by: uid});
+  aMsg4.className = "msg " + (d.err ? "bad" : "ok"); aMsg4.textContent = d.err || ("Разослано: " + d.sent);
+}
+async function admUsers(){
+  const d = await api("/api/admin/users?by=" + uid);
+  if(d.err){ aList.innerHTML = d.err; return; }
+  aList.innerHTML = d.list.map(u =>
+    '<div class="kv"><span>' + u.name + '</span><span>' + u.info + '</span></div>'
+  ).join("");
+}
+
+loadMe();
+</script>
+</body>
+</html>
